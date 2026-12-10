@@ -1,0 +1,17 @@
+services:
+  hisobchi:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: sqlite+aiosqlite:////data/hisobchi.db
+      FRONTEND_DIST: /app/frontend/dist
+      GOOGLE_SERVICE_ACCOUNT_FILE: /run/secrets/service-account.json
+    ports:
+      - "8000:8000"
+    volumes:
+      - hisobchi-data:/data
+      - ./backend/service-account.json:/run/secrets/service-account.json:ro
+
+volumes:
+  hisobchi-data:
