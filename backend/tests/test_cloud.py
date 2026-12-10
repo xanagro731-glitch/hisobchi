@@ -9,6 +9,13 @@ def test_normalize_neon_postgres_url():
     assert connect_args == {"ssl": "require"}
 
 
+def test_normalize_neon_dotenv_block_paste():
+    raw = "# Recommended for most uses\nDATABASE_URL='postgresql://u:p@h.neon.tech/db?sslmode=require'\nDIRECT_URL='postgresql://u:p@h2.neon.tech/db'"
+    url, connect_args = normalize_database_url(raw)
+    assert url == "postgresql+asyncpg://u:p@h.neon.tech/db"
+    assert connect_args == {"ssl": "require"}
+
+
 def test_normalize_short_postgres_scheme():
     url, connect_args = normalize_database_url("postgres://u:p@localhost:5432/db?sslmode=disable")
     assert url == "postgresql+asyncpg://u:p@localhost:5432/db"

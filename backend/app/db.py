@@ -23,6 +23,18 @@ def normalize_database_url(url: str) -> tuple[str, dict[str, Any]]:
     """Convert standard postgres:// or postgresql:// URLs (Neon, Render, Supabase)
     into SQLAlchemy asyncpg URLs and translate sslmode query flags."""
     url = url.strip()
+    # Clean common copy-paste wrappers from Neon (.env snippet or psql command)
+    for wrapper in ("DATABASE_URL=", "POSTGRES_URL=", "psql "):
+        if url.startswith(wrapper):
+            url = url[len(wrapper) :].strip()
+    # If multi-line .env block was pasted, pick the first postgres URL line
+    if "\n" in url:
+        for line in url.splitlines():
+            line = line.strip()
+            if "postgres" in line and not line.startswith("#"):
+                url = line.split("=", 1)[-1].strip() if line.upper().startswith(("DATABASE_URL", "POSTGRES")) else line
+                break
+    url = url.strip().strip("'\"").strip()
     for prefix in ("postgres://", "postgresql://", "postgresql+psycopg2://", "postgresql+psycopg://"):
         if url.startswith(prefix):
             url = "postgresql+asyncpg://" + url[len(prefix) :]
