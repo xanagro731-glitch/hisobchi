@@ -1,8 +1,8 @@
 # ---------- 1) Frontend build ----------
-FROM node:22-alpine AS web
+FROM node:24-bookworm-slim AS web
 WORKDIR /web
-COPY frontend/package*.json ./
-RUN npm ci || npm install
+COPY frontend/package.json ./
+RUN npm install --no-audit --no-fund
 COPY frontend/ ./
 RUN npm run build
 

@@ -36,14 +36,20 @@ async def lifespan(app: FastAPI):
             await configure_bot(bot)
         except Exception:
             log.exception("Bot configuration failed (check BOT_TOKEN / network)")
-        if settings.bot_mode == "polling":
-            await bot.delete_webhook(drop_pending_updates=False)
-            polling_task = asyncio.create_task(dp.start_polling(bot, handle_signals=False))
-            log.info("Bot started in polling mode")
+        if settings.bot_mode == "polling" or not settings.resolved_webhook_url:
+            try:
+                await bot.delete_webhook(drop_pending_updates=False)
+                polling_task = asyncio.create_task(dp.start_polling(bot, handle_signals=False))
+                log.info("Bot started in polling mode")
+            except Exception:
+                log.exception("Failed to start bot polling")
         else:
             url = settings.resolved_webhook_url
-            await bot.set_webhook(url, secret_token=settings.webhook_secret or None, drop_pending_updates=False)
-            log.info("Bot webhook set -> %s", url)
+            try:
+                await bot.set_webhook(url, secret_token=settings.webhook_secret or None, drop_pending_updates=False)
+                log.info("Bot webhook set -> %s", url)
+            except Exception:
+                log.exception("Failed to set Telegram webhook -> %s", url)
     elif settings.bot_mode != "off":
         log.warning("BOT_TOKEN is empty - Telegram bot is disabled")
 

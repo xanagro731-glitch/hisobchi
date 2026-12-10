@@ -1,5 +1,6 @@
 node_modules
 frontend/dist
+frontend/package-lock.json
 **/.venv
 **/__pycache__
 **/.pytest_cache
